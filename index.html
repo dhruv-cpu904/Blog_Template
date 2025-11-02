@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title> JobConnect </title>
+  <style>
+    :root {
+      --primary: #004a99;
+      --accent: #ffcc00;
+      --accent-hover: #e6b800;
+      --text: #333;
+      --background: #fff;
+      --secondary-bg: #f9f9f9;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: var(--text); }
+    
+    header {
+      background-color: var(--primary);
+      color: var(--background);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header .logo { font-size: 26px; font-weight: 700; }
+    header nav ul { list-style: none; display: flex; }
+    header nav ul li { margin-left: 30px; }
+    header nav ul li a { color: var(--background); text-decoration: none; font-weight: 500; transition: color 0.3s; }
+    header nav ul li a:hover { color: var(--accent); }
+
+    .hero { background: var(--secondary-bg); padding: 80px 40px; text-align: center; }
+    .hero h1 { font-size: 42px; margin-bottom: 20px; color: var(--primary); }
+    .hero p { font-size: 20px; margin-bottom: 40px; color: #555; }
+    .hero .btn {
+      background-color: var(--accent);
+      color: var(--primary);
+      padding: 15px 35px;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 8px;
+      transition: background-color 0.3s;
+    }
+    .hero .btn:hover { background-color: var(--accent-hover); }
+
+    .features { display: flex; justify-content: space-around; padding: 80px 40px; background: var(--background); }
+    .feature { width: 30%; text-align: center; padding: 20px; border-radius: 8px; box-shadow: var(--shadow); transition: transform 0.3s; }
+    .feature:hover { transform: translateY(-5px); }
+    .feature h3 { margin-bottom: 15px; color: var(--primary); font-size: 24px; }
+    .feature p { color: #666; }
+
+    .jobconnect-footer { background-color: #1a1a1a; color: #ccc; text-align: center; padding: 30px 40px; }
+    .jobconnect-footer a { color: #aaa; text-decoration: none; margin: 0 15px; transition: color 0.3s; }
+    .jobconnect-footer a:hover { color: var(--accent); }
+
+   
+    #chatbox {
+      border: 1px solid #ddd;
+      width: 90%;
+      max-width: 340px;
+      height: 80vh;
+      max-height: 450px;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--background);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      z-index: 1000;
+    }
+    #chatHeader {
+      background: var(--primary);
+      color: var(--background);
+      padding: 12px;
+      border-radius: 12px 12px 0 0;
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
+    }
+    #messages { flex: 1; overflow-y: auto; padding: 15px; background: var(--secondary-bg); border-bottom: 1px solid #eee; }
+    .message { padding: 8px 12px; margin: 8px 0; border-radius: 15px; max-width: 80%; }
+    .user { background-color: var(--primary); color: var(--background); margin-left: auto; text-align: right; }
+    .bot { background-color: #e6f0ff; color: var(--text); margin-right: auto; text-align: left; }
+    .typing { font-style: italic; color: #666; }
+    #chatInputArea { display: flex; border-top: 1px solid #ccc; background: var(--background); }
+    #chatInput { flex: 1; padding: 10px; border: none; font-size: 14px; outline: none; }
+    #sendBtn, #clearBtn {
+      background: var(--accent);
+      color: var(--primary);
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    #sendBtn:hover, #clearBtn:hover { background: var(--accent-hover); }
+    #sendBtn { border-radius: 0 0 12px 0; }
+    #quickReplies { padding: 10px; text-align: center; background: var(--background); border-top: 1px solid #eee; }
+    #quickReplies button {
+      margin: 5px 3px;
+      padding: 8px 12px;
+      border: 1px solid var(--primary);
+      background: var(--background);
+      color: var(--primary);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+    #quickReplies button:hover, #quickReplies button:focus { background: var(--primary); color: var(--background); }
+
+    #chatToggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: var(--background);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 24px;
+      text-align: center;
+      line-height: 50px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      z-index: 1001;
+      transition: transform 0.3s;
+    }
+    #chatToggle:hover, #chatToggle:focus { transform: scale(1.05); }
+    .jobconnect-hidden { display: none !important; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+   
+    @media (max-width: 768px) {
+      .features { flex-direction: column; align-items: center; }
+      .feature { width: 100%; margin-bottom: 20px; }
+      .hero h1 { font-size: 32px; }
+      .hero p { font-size: 16px; }
+      header { flex-direction: column; align-items: flex-start; }
+      header nav ul { flex-direction: column; margin-top: 10px; }
+      header nav ul li { margin: 10px 0; }
+      #chatbox { right: 5%; bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">JobConnect</div>
+    <nav>
+      <ul>
+        <li><a href="/home">Home</a></li>
+        <li><a href="/jobs">Jobs</a></li>
+        <li><a href="/employers">Employers</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Find Your Dream Job Today</h1>
+    <p>Connecting talented professionals with top companies across India.</p>
+    <a href="/jobs" class="btn">Browse Jobs</a>
+  </section>
+
+  <section class="features">
+    <div class="feature">
+      <h3>For Job Seekers</h3>
+      <p>Search, apply, and get shortlisted — all in one place.</p>
+    </div>
+    <div class="feature">
+      <h3>For Employers</h3>
+      <p>Post jobs, review applications, and hire the best talent.</p>
+    </div>
+    <div class="feature">
+      <h3>Support</h3>
+      <p>We are here to help you every step of the way.</p>
+    </div>
+  </section>
+
+  <footer class="jobconnect-footer">
+    <p>© 2025 JobConnect. All rights reserved.</p>
+    <p><a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms of Use</a></p>
+  </footer>
+
+  <div id="chatToggle" class="jobconnect-hidden" role="button" aria-label="Open JobConnect Chatbot" tabindex="0">
+    <span class="visually-hidden">Open Chat</span>
+    💬
+  </div>
+
+  <div id="chatbox" class="jobconnect-hidden" role="dialog" aria-labelledby="chatHeader">
+    <div id="chatHeader">💬 JobConnect Chatbot (Click to Close)</div>
+    <div id="messages" role="log" aria-live="polite"></div>
+    <div id="quickReplies" role="navigation"></div>
+    <div id="chatInputArea">
+      <input type="text" id="chatInput" placeholder="Type a message..." aria-label="Chat input">
+      <button id="sendBtn" aria-label="Send message">Send</button>
+      <button id="clearBtn" aria-label="Clear chat">Clear</button>
+    </div>
+  </div>
+
+  <script>
+   
+    const chatbox = document.getElementById("chatbox");
+    const chatToggle = document.getElementById("chatToggle");
+    const chatHeader = document.getElementById("chatHeader");
+    const messagesContainer = document.getElementById("messages");
+    const input = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const quickRepliesContainer = document.getElementById("quickReplies");
+
+   
+    const responses = [
+      { keywords: ["hi", "hello", "hey", "start"], reply: "Hello 👋! Welcome to **JobConnect**. How can I assist you today?", quick: ["Jobs", "Career Guidance", "Mentorship", "Support"] },
+      { keywords: ["how are you"], reply: "I'm doing great 🤖 and ready to help you find your dream job!", quick: null },
+      { keywords: ["exit", "bye", "stop"], reply: "🙏 Thank you for chatting with JobConnect! Goodbye 👋. You can click the chat bubble to open me again.", quick: null },
+      { keywords: ["jobs", "browse jobs", "apply", "developer", "engineer", "hiring"], reply: "🔍 Great! To help you better, where are you looking for jobs: in a specific **City** or **Industry**?", quick: ["City", "Industry", "Show All Jobs"] },
+      { keywords: ["career", "guidance", "learn"], reply: "👉 We offer guidance in Python, Data Analysis, AI/ML, or Web Dev. **Want to explore free learning resources?**", quick: ["Learning Resources", "Connect to a Mentor"] },
+      { keywords: ["mentor", "mentorship", "expert"], reply: "🤝 We connect you with mentors in IT, Data Science, and more. What is your **area of interest**?", quick: ["IT", "Data Science", "Finance/HR"] },
+      { keywords: ["city", "location", "regional", "bengaluru", "pune", "delhi"], reply: "🌍 We have many job listings in major cities like **Bengaluru**, **Pune**, and **Delhi**. Visit our Jobs section and use the City filter!", quick: ["Browse Jobs Now", "Need Resume Help?"] },
+      { keywords: ["industry", "it", "finance", "healthcare"], reply: "🏢 Jobs are available in **IT**, **Finance**, and **Healthcare**. Find your industry on our Jobs page for targeted results!", quick: ["IT Jobs", "Healthcare Jobs"] },
+      { keywords: ["resume", "cv", "curriculum"], reply: "📄 **Resume Tip:** Keep it concise (1 page if possible), highlight *transferable* skills, and customize keywords to match the job description.", quick: ["Interview Tips", "Contact Support"] },
+      { keywords: ["interview", "tip", "prepare"], reply: "🎤 **Interview Tip:** Research the company thoroughly, practice the STAR method for behavioral questions, and always prepare 2-3 questions for the interviewer.", quick: ["Resume Tips", "Contact Support"] },
+      { keywords: ["support", "help", "contact", "issue"], reply: "🛠 Our support team can assist with account issues, job applications, or general queries. **Would you like to contact us directly?**", quick: ["Contact Support Form", "FAQ"] },
+      { keywords: ["ok", "thanks", "thank you", "got it"], reply: "You're welcome! 😊 Is there anything else I can help you with today?", quick: ["Jobs", "Support"] }
+    ];
+
+    let hasLoadedMessages = false; 
+
+    
+    function sanitizeInput(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      
+      const className = sender === "bot typing" ? "message typing bot" : `message ${sender}`;
+      div.className = className;
+    
+      div.innerHTML = sanitizeInput(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      messagesContainer.appendChild(div);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      if (sender !== "bot typing") {
+          saveMessage(text, sender);
+      }
+    }
+
+    function saveMessage(text, sender) {
+      const savedMessages = JSON.parse(localStorage.getItem('chatMessages') || '[]');
+      
+      if (text !== "Typing...") {
+          savedMessages.push({ text, sender });
+          localStorage.setItem('chatMessages', JSON.stringify(savedMessages));
+      }
+    }
+
+    function clearMessages() {
+      localStorage.removeItem('chatMessages');
+      messagesContainer.innerHTML = '';
+      quickRepliesContainer.innerHTML = ''; 
+      
+      handleBotResponse("start");
+    }
+
+    function showQuickReplies(options) {
+      quickRepliesContainer.innerHTML = "";
+      if (!options || options.length === 0) return;
+
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.setAttribute('tabindex', '0');
+        btn.onclick = () => {
+          addMessage(option, "user");
+          quickRepliesContainer.innerHTML = "";
+          handleBotResponse(option);
+        };
+        quickRepliesContainer.appendChild(btn);
+      });
+    }
+
+    function loadMessages() {
+      const savedMessages = JSON.parse(localStorage.getItem('chatMessages') || '[]');
+      
+      if (savedMessages.length > 0) {
+      
+        savedMessages.forEach(({ text, sender }) => {
+            if (sender !== "bot typing" && text !== "Typing...") {
+                addMessage(text, sender);
+            }
+        });
+        hasLoadedMessages = true; 
+        
+       
+        chatbox.classList.remove("jobconnect-hidden");
+        chatToggle.classList.add("jobconnect-hidden");
+        
+        
+        const lastBotMessage = savedMessages.reverse().find(m => m.sender === 'bot');
+        if (lastBotMessage) {
+            const lastResponse = chatbotReply(lastBotMessage.text);
+            if (lastResponse.quickReplies) {
+                 showQuickReplies(lastResponse.quickReplies);
+            }
+        }
+      } else {
+        hasLoadedMessages = false; 
+        
+        chatToggle.classList.remove("jobconnect-hidden");
+      }
+    }
+
+    function chatbotReply(userInput) {
+      const msg = userInput.toLowerCase().trim();
+      for (const response of responses) {
+        if (response.keywords.some(keyword => new RegExp(`\\b${keyword}\\b`, 'i').test(msg))) {
+          return { reply: response.reply, quickReplies: response.quick };
+        }
+      }
+      return { 
+        reply: "🤔 I didn’t quite understand that. Try asking about **Jobs**, **Career Guidance**, **Mentorship**, or **Support**.", 
+        quickReplies: ["Jobs", "Career Guidance", "Support"] 
+      };
+    }
+
+    function handleBotResponse(text) {
+      const botResponse = chatbotReply(text);
+      
+      addMessage("Typing...", "bot typing"); 
+      
+      setTimeout(() => {
+        
+        const typingMessage = messagesContainer.querySelector('.typing');
+        if (typingMessage) typingMessage.remove(); 
+        
+     
+        addMessage(botResponse.reply, "bot");
+        
+      
+        if (botResponse.quickReplies) {
+          showQuickReplies(botResponse.quickReplies);
+        }
+      }, 500);
+    }
+
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text || text.length > 500) {
+
+        addMessage("Please enter a valid message (max 500 characters).", "bot"); 
+        return;
+      }
+      quickRepliesContainer.innerHTML = "";
+      addMessage(text, "user");
+      input.value = "";
+      handleBotResponse(text);
+    }
+
+   
+    chatToggle.addEventListener("click", () => {
+      chatbox.classList.remove("jobconnect-hidden");
+      chatToggle.classList.add("jobconnect-hidden");
+      
+      
+      if (!hasLoadedMessages) { 
+        handleBotResponse("start");
+      }
+    });
+
+    chatToggle.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        chatbox.classList.remove("jobconnect-hidden");
+        chatToggle.classList.add("jobconnect-hidden");
+        
+        if (!hasLoadedMessages) { 
+          handleBotResponse("start");
+        }
+      }
+    });
+
+    chatHeader.addEventListener("click", () => {
+      chatbox.classList.add("jobconnect-hidden");
+      chatToggle.classList.remove("jobconnect-hidden");
+      
+      quickRepliesContainer.innerHTML = ""; 
+    });
+
+    sendBtn.addEventListener("click", sendMessage);
+    input.addEventListener("keypress", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    clearBtn.addEventListener("click", clearMessages);
+
+    quickRepliesContainer.addEventListener('keydown', e => {
+      if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+
+ 
+    document.querySelectorAll('a[href^="/"]').forEach(link => {
+      link.addEventListener('click', e => e.preventDefault());
+    });
+
+   
+    loadMessages();
+  </script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobConnect - Account Access</title>
+    <style>
+
+        :root {
+            --primary: #004a99;
+            --accent: #ffcc00;
+            --accent-hover: #e6b800;
+            --text: #333;
+            --background: #fff;
+            --secondary-bg: #f0f4f8;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: sans-serif;
+            color: var(--text);
+            background-color: var(--secondary-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        
+        header {
+            background-color: var(--primary);
+            color: var(--background);
+            padding: 15px 40px;
+            width: 100%;
+            text-align: center;
+        }
+        header .logo { font-size: 24px; font-weight: 700; }
+
+        
+        .access-card {
+            background: var(--background);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .access-card h2 {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .toggle-buttons {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--primary);
+        }
+        .toggle-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: var(--background);
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .toggle-buttons button.active {
+            background-color: var(--primary);
+            color: var(--background);
+        }
+        .toggle-buttons button:hover:not(.active) {
+            background-color: var(--secondary-bg);
+        }
+
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group select { 
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 74, 153, 0.2); 
+        }
+
+        
+        .btn-submit {
+            width: 100%;
+            background-color: var(--accent);
+            color: var(--primary);
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        .btn-submit:hover {
+            background-color: var(--accent-hover);
+        }
+    
+        
+        .options { margin-top: 25px; }
+        .options a { color: var(--primary); text-decoration: none; font-size: 14px; margin: 0 10px; }
+        .options a:hover { color: var(--accent-hover); text-decoration: underline; }
+        .form-hidden { display: none; }
+        .jobconnect-footer {
+            background-color: #1a1a1a;
+            color: #ccc;
+            text-align: center;
+            padding: 15px 40px;
+            width: 100%;
+        }
+
+        
+        @media (max-width: 480px) {
+            .access-card { padding: 30px 20px; }
+            .access-card h2 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">JobConnect</div>
+    </header>
+
+    <div class="access-card">
+        <div class="toggle-buttons">
+            <button id="showLogin" class="active">Login</button>
+            <button id="showSignup">Sign Up</button>
+        </div>
+
+        <div id="loginForm">
+            <h2>Member Login</h2>
+            <form action="#" method="GET" onsubmit="redirectToIndex(event)"> 
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" name="email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn-submit">Login to JobConnect</button>
+            </form>
+            <div class="options">
+                <a href="/forgot-password">Forgot Password?</a>
+            </div>
+        </div>
+
+        <div id="signupForm" class="form-hidden">
+            <h2>Create an Account</h2>
+            <form action="#" method="GET" onsubmit="redirectToIndex(event)"> 
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <input type="email" id="signupEmail" name="email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password (Min 8 characters)</label>
+                    <input type="password" id="signupPassword" name="password" required minlength="8" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label for="accountType">Account Type</label>
+                    <select id="accountType" name="accountType" required>
+                        <option value="jobseeker">Job Seeker</option>
+                        <option value="employer">Employer</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit">Sign Up Now</button>
+            </form>
+            <div class="options">
+                <p style="font-size: 12px; color: #666; margin-top: 15px;">By clicking 'Sign Up Now', you agree to our <a href="/terms" style="font-size: 12px;">Terms of Use</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="jobconnect-footer">
+        <p>&copy; 2025 JobConnect. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const showLoginBtn = document.getElementById('showLogin');
+        const showSignupBtn = document.getElementById('showSignup');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+
+        function showForm(formToShow) {
+            if (formToShow === 'login') {
+                loginForm.classList.remove('form-hidden');
+                signupForm.classList.add('form-hidden');
+                showLoginBtn.classList.add('active');
+                showSignupBtn.classList.remove('active');
+            } else if (formToShow === 'signup') {
+                loginForm.classList.add('form-hidden');
+                signupForm.classList.remove('form-hidden');
+                showLoginBtn.classList.remove('active');
+                showSignupBtn.classList.add('active');
+            }
+        }
+
+    
+        function redirectToIndex(event) {
+            event.preventDefault(); 
+            window.location.href = 'index.html'; 
+        }
+
+        showLoginBtn.addEventListener('click', () => showForm('login'));
+        showSignupBtn.addEventListener('click', () => showForm('signup'));
+
+        
+        document.querySelectorAll('.options a').forEach(link => {
+             link.addEventListener('click', e => {
+                e.preventDefault(); 
+             });
+         });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showForm('login');
+        });
+    </script>
+</body>
+</html>
